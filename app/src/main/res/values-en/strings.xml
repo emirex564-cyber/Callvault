@@ -29,7 +29,7 @@
     <string name="turkish">Türkçe</string>
     <string name="english">English</string>
     <string name="privacy_title">Privacy</string>
-    <string name="privacy_body">Recordings are stored in the app's private storage. Uninstalling the app may delete them. No cloud upload is performed. Android's microphone privacy indicator and recording notification remain enabled.</string>
+    <string name="privacy_body">Recordings are stored in the app\'s private storage. Uninstalling the app may delete them. No cloud upload is performed. Android\'s microphone privacy indicator and recording notification remain enabled.</string>
     <string name="developed_by">Developed by Emir Parla.</string>
     <string name="play">Play</string>
     <string name="pause">Stop</string>
