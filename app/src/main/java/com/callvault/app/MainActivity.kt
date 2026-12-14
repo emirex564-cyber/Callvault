@@ -9,7 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.telephony.PhoneStateListener
 import android.telephony.TelephonyManager
-import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
@@ -42,7 +42,7 @@ private val Panel = Color(0xFF1A1C21)
 private val Gold = Color(0xFFD6B56D)
 private val Muted = Color(0xFF9A9CA5)
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     private var telephonyManager: TelephonyManager? = null
     private var callStateListener: PhoneStateListener? = null
     private val callState = mutableIntStateOf(TelephonyManager.CALL_STATE_IDLE)
