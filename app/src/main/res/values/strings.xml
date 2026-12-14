@@ -29,7 +29,7 @@
     <string name="turkish">Türkçe</string>
     <string name="english">English</string>
     <string name="privacy_title">Gizlilik</string>
-    <string name="privacy_body">Kayıtlar uygulamanın özel depolama alanında tutulur. Uygulamayı kaldırmak kayıtları silebilir. Bulut aktarımı yapılmaz. Android'in mikrofon gizlilik göstergesi ve kayıt bildirimi devrede kalır.</string>
+    <string name="privacy_body">Kayıtlar uygulamanın özel depolama alanında tutulur. Uygulamayı kaldırmak kayıtları silebilir. Bulut aktarımı yapılmaz. Android\'in mikrofon gizlilik göstergesi ve kayıt bildirimi devrede kalır.</string>
     <string name="developed_by">Emir Parla tarafından geliştirilmiştir.</string>
     <string name="play">Dinlet</string>
     <string name="pause">Durdur</string>
