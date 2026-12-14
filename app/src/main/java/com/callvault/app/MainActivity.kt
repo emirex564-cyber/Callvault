@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.MediaPlayer
+import android.net.Uri
+import android.provider.OpenableColumns
+import android.widget.Toast
 import android.os.Build
 import android.os.Bundle
 import android.telephony.PhoneStateListener
@@ -50,6 +53,9 @@ class MainActivity : AppCompatActivity() {
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { }
+    private val importLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenMultipleDocuments()
+    ) { uris -> importSelectedRecordings(uris) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,6 +77,7 @@ class MainActivity : AppCompatActivity() {
                     onStart = ::startRecording,
                     onStop = ::stopRecording,
                     onCheckRoot = ::checkRootStatus,
+                    onImport = { importLauncher.launch(arrayOf("audio/*")) },
                     onLanguageChange = { selected ->
                         language = selected
                         prefs.edit().putString("language", selected).apply()
@@ -129,6 +136,40 @@ class MainActivity : AppCompatActivity() {
         recording.value = false
     }
 
+    private fun importSelectedRecordings(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        val dir = getExternalFilesDir("Recordings") ?: filesDir
+        if (!dir.exists()) dir.mkdirs()
+        var imported = 0
+        uris.forEachIndexed { index, uri ->
+            try {
+                val suppliedName = contentResolver.query(
+                    uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
+                )?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                } ?: "Call_recording_" + (index + 1)
+                val safeBase = suppliedName
+                    .substringAfterLast('/')
+                    .replace(Regex("[^A-Za-z0-9._-]"), "_")
+                    .take(80)
+                val stamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(Date())
+                val target = File(dir, stamp + "_" + safeBase)
+                contentResolver.openInputStream(uri)?.use { input ->
+                    target.outputStream().use { output -> input.copyTo(output) }
+                    imported++
+                }
+            } catch (_: Exception) {
+                // Skip inaccessible document URIs; never keep a partial import.
+            }
+        }
+        Toast.makeText(
+            this,
+            if (imported > 0) getString(R.string.import_success, imported)
+            else getString(R.string.import_failed),
+            Toast.LENGTH_LONG
+        ).show()
+    }
+
     private fun recordingFiles(): List<File> {
         val dir = getExternalFilesDir("Recordings") ?: return emptyList()
         return dir.listFiles()?.filter { it.extension == "m4a" }?.sortedByDescending { it.lastModified() } ?: emptyList()
@@ -152,6 +193,7 @@ private fun CallVaultScreen(
     onStart: () -> Unit,
     onStop: () -> Unit,
     onCheckRoot: () -> Boolean,
+    onImport: () -> Unit,
     onLanguageChange: (String) -> Unit
 ) {
     var tab by remember { mutableIntStateOf(0) }
@@ -234,6 +276,19 @@ private fun CallVaultScreen(
                 }
                 1 -> {
                     Text(stringResource(R.string.recording_archive), color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                    Spacer(Modifier.height(12.dp))
+                    Button(
+                        onClick = onImport,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = Gold),
+                        shape = RoundedCornerShape(13.dp)
+                    ) {
+                        Icon(Icons.Default.FileOpen, contentDescription = null, tint = Ink)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.import_call_recordings), color = Ink, fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.import_help), color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
                     Spacer(Modifier.height(12.dp))
                     if (files.isEmpty()) Text(stringResource(R.string.archive_empty), color = Muted)
                     else LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) { items(files) { RecordingRow(it) } }
