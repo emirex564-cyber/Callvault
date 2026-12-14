@@ -50,6 +50,7 @@ class MainActivity : AppCompatActivity() {
     private var callStateListener: PhoneStateListener? = null
     private val callState = mutableIntStateOf(TelephonyManager.CALL_STATE_IDLE)
     private val recording = mutableStateOf(false)
+    private val archiveRevision = mutableIntStateOf(0)
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { }
@@ -72,6 +73,7 @@ class MainActivity : AppCompatActivity() {
                 CallVaultScreen(
                     callState = callState.intValue,
                     isRecording = recording.value,
+                    archiveRevision = archiveRevision.intValue,
                     language = language,
                     recordings = ::recordingFiles,
                     onStart = ::startRecording,
@@ -162,6 +164,7 @@ class MainActivity : AppCompatActivity() {
                 // Skip inaccessible document URIs; never keep a partial import.
             }
         }
+        if (imported > 0) archiveRevision.intValue++
         Toast.makeText(
             this,
             if (imported > 0) getString(R.string.import_success, imported)
@@ -188,6 +191,7 @@ class MainActivity : AppCompatActivity() {
 private fun CallVaultScreen(
     callState: Int,
     isRecording: Boolean,
+    archiveRevision: Int,
     language: String,
     recordings: () -> List<File>,
     onStart: () -> Unit,
@@ -199,7 +203,7 @@ private fun CallVaultScreen(
     var tab by remember { mutableIntStateOf(0) }
     var rootStatus by remember { mutableStateOf<Boolean?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
-    val files = remember(refresh) { recordings() }
+    val files = remember(refresh, archiveRevision) { recordings() }
     val callText = when (callState) {
         TelephonyManager.CALL_STATE_RINGING -> stringResource(R.string.call_ringing)
         TelephonyManager.CALL_STATE_OFFHOOK -> stringResource(R.string.call_active)
