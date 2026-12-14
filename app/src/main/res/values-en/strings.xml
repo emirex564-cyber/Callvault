@@ -36,4 +36,9 @@
     <string name="notification_channel">CallVault recording status</string>
     <string name="notification_title">CallVault is recording</string>
     <string name="notification_text">Microphone recording is active — open the app to stop</string>
+
+    <string name="import_call_recordings">Import call recordings</string>
+    <string name="import_help">Import recordings supported by your Phone app using Share or the file picker. Call-recording availability depends on device model, region, and carrier.</string>
+    <string name="import_success">Imported %1$d audio file(s) into the archive.</string>
+    <string name="import_failed">Could not import the selected files. Check file access and try again.</string>
 </resources>
