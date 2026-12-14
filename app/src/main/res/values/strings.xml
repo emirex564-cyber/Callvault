@@ -36,4 +36,9 @@
     <string name="notification_channel">CallVault kayıt durumu</string>
     <string name="notification_title">CallVault kayıt yapıyor</string>
     <string name="notification_text">Mikrofon kaydı etkin — durdurmak için uygulamayı açın</string>
+
+    <string name="import_call_recordings">Telefon kayıtlarını içe aktar</string>
+    <string name="import_help">Telefon uygulamasının desteklediği kayıtları paylaş menüsünden veya dosya seçiciden buraya aktarabilirsin. Kayıt özelliğinin kullanılabilirliği model, bölge ve operatöre bağlıdır.</string>
+    <string name="import_success">%1$d ses dosyası arşive aktarıldı.</string>
+    <string name="import_failed">Dosyalar içe aktarılamadı. Dosya erişimini kontrol et.</string>
 </resources>
